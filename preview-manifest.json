@@ -1,7 +1,7 @@
 {
-  "id": "eto3-polish-20261128",
+  "id": "eto3-tap-color-20261128",
   "files": {
-    "index.html": "e13bdaa14abd48c51df70a67e8f32f40609393e0b93de7027bc31984f48b4818",
+    "index.html": "fbce8f54e4404a8bf495f21a29839acc2ecd2cd85cf61ce2eba468e5df9ca5d6",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "TemplateData/MemoryProfiler.png": "0ce87be20d0c24ab6cb73b57de2004da261cc2a641e69319c6ae3fe11fc85483",
     "TemplateData/fullscreen-button.png": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9",
@@ -16,9 +16,9 @@
     "TemplateData/progress-bar-empty-dark.png": "bbee7131afe8a3365906240d89184dc86234c119467f390bc4bc6802328fdb4d",
     "TemplateData/unity-logo-light.png": "002990aea0d946833cadc1519d5b7e50a4570bd537a0517dd79a59d3eec84da7",
     "StreamingAssets/UnityServicesProjectConfiguration.json": "01e96a7ad8e18253193c6233e013a015fa89324ff78d8452ca2f5c7c6ba108a1",
-    "Build/Web-polish-next.data": "ec152411b81be643184ea5701a7d1054b1933a88839d4414f5379f6d9f063ba7",
-    "Build/Web-polish-next.framework.js": "432c3a99f4a9fb078f6c01155ab36ab3052deb8dab771c8f3d2920bf28165ba7",
-    "Build/Web-polish-next.loader.js": "2d1db51d02f083b8946a6c43ca41198cd6b68bbe7fb22b6f065f5ee94352cf09",
-    "Build/Web-polish-next.wasm": "7d8f221c36866c7a6259d5eedc94bb942d0a52f2829b5119eb0768dc5a9ed4cc"
+    "Build/Web-touch-color-next.data": "c6dee64f8409347da5253c89f5cea17a8613a113bd66883d1a45ca00f17d6aa5",
+    "Build/Web-touch-color-next.framework.js": "06cdec0bac1f158481e24698e6966c1385e958ae8c391a2434d11e379e2b9a72",
+    "Build/Web-touch-color-next.wasm": "32ac53201ab4f1c5c60752ff02470c949e58de7e2a2d6c269d27b382a02113cc",
+    "Build/Web-touch-color-next.loader.js": "8b7ac057d45547a0b93f602cce420c1b16a5d239a659940d852d65e7101deec1"
   }
 }
