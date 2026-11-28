@@ -1,0 +1,10 @@
+# えとけし３ イラスト素材
+
+2026-11-28。原作077-eto-keshi2のReference/animals.jsをそのままCanvasで描画してPNG化。12干支と猫の計13種類。顔の正規化は原作のbakeEtoSprites/bakeNekoSpriteを使用。
+
+- Project/Assets/D122/Resources/Animals: 透明な動物イラスト13点。タイトル・下段の十二支一覧に使用。
+- Project/Assets/D122/Resources/Faces: 和紙地、種類ごとの色、下部の干支漢字を添えた駒面13点。
+- Resources/flame.png: 収集状況を示す灯火。
+- Reference/illustration-bake.html: 元の描画コードとPNG生成コード。Chromeで開くとJSONにPNGのdata URLを出力する。
+
+PNGは四角いテクスチャ容器。実際の駒は丸いDisc/Lathe/Torusメッシュで表示し、四角いカードにはしない。顔だけUnlitで判別性を確保し、胴・縁・影で立体感を出す。
