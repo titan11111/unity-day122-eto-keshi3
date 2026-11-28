@@ -1,7 +1,7 @@
 {
-  "id": "eto3-count-ranking-20261129",
+  "id": "eto3-zodiac-selection-20261129",
   "files": {
-    "index.html": "b3776d51dbce7afefc35cc5007cf073d0b25788d8127b5cca2d4907047f5c1a9",
+    "index.html": "b63b976aa13bc47adc838aafacf076d22c6aa9a4f1ca80a26056283097b99195",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "TemplateData/MemoryProfiler.png": "0ce87be20d0c24ab6cb73b57de2004da261cc2a641e69319c6ae3fe11fc85483",
     "TemplateData/fullscreen-button.png": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9",
@@ -16,9 +16,9 @@
     "TemplateData/progress-bar-empty-dark.png": "bbee7131afe8a3365906240d89184dc86234c119467f390bc4bc6802328fdb4d",
     "TemplateData/unity-logo-light.png": "002990aea0d946833cadc1519d5b7e50a4570bd537a0517dd79a59d3eec84da7",
     "StreamingAssets/UnityServicesProjectConfiguration.json": "01e96a7ad8e18253193c6233e013a015fa89324ff78d8452ca2f5c7c6ba108a1",
-    "Build/Web-count-ranking-next.framework.js": "06cdec0bac1f158481e24698e6966c1385e958ae8c391a2434d11e379e2b9a72",
-    "Build/Web-count-ranking-next.data": "889f6a0ca59cb1a3b38d582c3637d0e11f7d5d8b116386d82491b265d1a072f3",
-    "Build/Web-count-ranking-next.loader.js": "1137dbbbe5a1a3ea68e62e6a6afb95a23f1ba94598cbc18ee88312bd65e8e129",
-    "Build/Web-count-ranking-next.wasm": "31749cbeeeb7652bf832682f8f0d35316cf9ef6151b2712346eb32356b8120bd"
+    "Build/Web-zodiac-selection-next.framework.js": "06cdec0bac1f158481e24698e6966c1385e958ae8c391a2434d11e379e2b9a72",
+    "Build/Web-zodiac-selection-next.loader.js": "579db1759817dcd414985c49aed02017a518a6cd3c1ca5e19ab159c960c713ef",
+    "Build/Web-zodiac-selection-next.wasm": "021516879fa34dff71655b947aa56cc58a22698f797fce9c4ed607327aced478",
+    "Build/Web-zodiac-selection-next.data": "0f6e1284b5696d37a321783433eae6a8e221f07c80a9203128f10b09101eee59"
   }
 }
