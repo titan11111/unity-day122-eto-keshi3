@@ -22,7 +22,24 @@ namespace D122
         }
         public void ReleaseTouch() { touching = false; dragOffset = Vector3.zero; lift = 0; }
 
-        MeshRenderer face, body, rim;
+        MeshRenderer face, body, rim, statusFrame, selectionFrame;
+        static Material frameMaterial;
+        bool nearOwn;
+        public bool HasSelectionFrame=>selectionFrame && selectionFrame.enabled;
+        public Color StatusFrameColor {get;private set;}
+        public void SetFrames(bool selected,bool own,bool catReady){
+            nearOwn=catReady;
+            if(!statusFrame){
+                if(!frameMaterial)frameMaterial=Art.Unlit(Color.white);
+                statusFrame=Part(visual,"状態枠",Art.StatusFrame,frameMaterial,new Vector3(0,Art.PieceTop+.018f,0),false);
+                selectionFrame=Part(visual,"選択枠",Art.SelectionFrame,frameMaterial,new Vector3(0,Art.PieceTop+.022f,0),false);
+            }
+            statusFrame.enabled=kind==EtoBoard.CAT || own;
+            selectionFrame.enabled=selected;
+            StatusFrameColor=kind==EtoBoard.CAT ? (catReady?new Color(1f,.82f,.25f):new Color(.95f,.23f,.14f)) : Art.Gold;
+            mpb.Clear();mpb.SetColor("_BaseColor",StatusFrameColor);statusFrame.SetPropertyBlock(mpb);
+            mpb.Clear();mpb.SetColor("_BaseColor",new Color(1f,.96f,.81f));selectionFrame.SetPropertyBlock(mpb);
+        }
         MaterialPropertyBlock mpb;
         Transform visual;
         static Material bodyMat, rimMat;
@@ -139,7 +156,7 @@ namespace D122
         {
             if (Mathf.Abs(g - lastGlow) < 0.01f) return; lastGlow = g;
 
-            rim.GetPropertyBlock(mpb); mpb.SetColor("_BaseColor", Color.Lerp(Art.Gold, Color.white, Mathf.Clamp01(g * .35f))); rim.SetPropertyBlock(mpb);
+            rim.GetPropertyBlock(mpb); var baseRim=kind==EtoBoard.CAT ? (nearOwn?Art.Gold:new Color(.95f,.23f,.14f)) : Art.Gold; mpb.SetColor("_BaseColor", Color.Lerp(baseRim, Color.white, Mathf.Clamp01(g * .35f))); rim.SetPropertyBlock(mpb);
         }
     }
 }

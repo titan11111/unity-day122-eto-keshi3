@@ -5,6 +5,7 @@ namespace D122
     public static class TouchGesture
     {
         public const float SwapThreshold = .28f;
+        public const float TapSlop=.18f, CornerRadius=.42f;
         public const float SlashThreshold = .56f;
         public static bool SwapDirection(Vector2 delta, out int dr, out int dc)
         {
@@ -24,7 +25,7 @@ namespace D122
         public static bool Corner(Vector2 p, out int r, out int c)
         {
             c = Mathf.RoundToInt(p.x); r = Mathf.RoundToInt(p.y);
-            return c > 0 && c < 8 && r > 0 && r < 12 && Mathf.Abs(p.x-c)+Mathf.Abs(p.y-r) < .30f;
+            return c > 0 && c < 8 && r > 0 && r < 12 && Vector2.Distance(p,new Vector2(c,r)) < CornerRadius;
         }
     }
 }

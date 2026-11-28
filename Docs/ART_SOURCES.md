@@ -11,3 +11,6 @@ PNGは四角いテクスチャ容器。実際の駒は丸いDisc/Lathe/Torusメ�
 
 ## 朱の四季背景（2026-11-28）
 Resources/Backgrounds/vermilion-seasons.png は本作向け新規生成の背景画。朱漆・金霞に梅/松/紅葉/雪山を控えめに描き、中央を静かな地にする。外部作品の画像を転載していない。プレイ中は盤面より後方の固定1枚に描画し、Colliderなし。
+
+## 色付き玉（2026-11-28）
+元のanimals.jsの描画を維持し、種類ごとの地色と白い干支文字へCanvasで再焼き出し。猫は墨色。Reference/bake-colored-orbs.htmlが再生成元。イラストを除去せず、曲面と光沢はUnityで重ねる。

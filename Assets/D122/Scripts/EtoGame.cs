@@ -171,7 +171,7 @@ namespace D122
             bool play = state == State.Playing;
             ui.bRescue.interactable = play && stuck && !busy && rescues > 0;
             ui.bPause.interactable = play;
-            ui.hintT.text = !play ? "" : lifted ? "指を回して、離すと確定" : stuck ? (rescues > 0 ? "手詰まり！猫けしを使おう" : "") : "駒をスワイプ／◇から指を回して、離す";
+            ui.hintT.text = !play ? "" : lifted ? "指で回し、同じ◇をタップで収める" : stuck ? (rescues > 0 ? "手詰まり！猫けしを使おう" : "") : "玉を順にタップかスワイプ／◇で浮かせて回す";
             ui.UpdateCollection(collection);
         }
 
@@ -187,6 +187,7 @@ namespace D122
                     if (hint != null && hint.Contains(r * COLS + c)) g = Mathf.Max(g, 0.4f + 0.6f * pulse);
                     if (r == selR && c == selC) g = Mathf.Max(g, 0.9f);
                     v.glow = g;
+                    v.SetFrames(v.held || (r==selR && c==selC),v.kind==my,v.kind==CAT && CatReady(r,c));
                     if (!v.held) v.lift = v.touching ? .20f : (r == selR && c == selC) ? .12f : 0;
                 }
         }
@@ -200,7 +201,9 @@ namespace D122
         int pointerId = -1, touchTurns;
         Vector2 pressBoard, arcPrevious;
         int pressR, pressC;
-        float touchAngle;
+        float touchAngle, maxTravel, gestureAngleStart;
+        int gestureTurnStart, tappedR=-1, tappedC=-1;
+        bool justLifted, pressOnAxis;
         PieceView contact;
         public int DebugGestureSwaps { get; private set; }
         public int DebugGestureTurns { get; private set; }
@@ -264,88 +267,87 @@ namespace D122
         public void DebugPointer(Vector2 pos, bool down, bool held, bool up, bool cancel = false) => ProcessPointer(pos, down, held, up, cancel);
         void ProcessPointer(Vector2 pos, bool began, bool held, bool released, bool canceled)
         {
-            if (canceled || state != State.Playing || pos.x < 0 || pos.y < 0 || pos.x > stage.cam.pixelWidth || pos.y > stage.cam.pixelHeight)
-            { CancelGesture(); return; }
-            if (busy) { if (pressing) CancelGesture(); return; }
-            if (!stage.ScreenToBoard(pos, out float col, out float row)) { if (released) CancelGesture(); return; }
-            Vector2 point = new Vector2(col, row);
-            if (began)
-            {
-                CancelGesture();
-                var vr = stage.viewRect;
-                if (!vr.Contains(new Vector2(pos.x / Mathf.Max(1,stage.cam.pixelWidth), pos.y / Mathf.Max(1,stage.cam.pixelHeight))) || col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
-                pressing = true; swiped = false; pressBoard = point; Touched();
-                pressR = Mathf.FloorToInt(row); pressC = Mathf.FloorToInt(col);
-                turning = TouchGesture.Corner(point, out int r, out int c);
+            if(!began && !held && !released && !canceled && !pressing)return;
+            if(canceled || state!=State.Playing || pos.x<0 || pos.y<0 || pos.x>stage.cam.pixelWidth || pos.y>stage.cam.pixelHeight)
+            {CancelGesture();return;}
+            if(busy){if(pressing)CancelGesture();return;}
+            if(!stage.ScreenToBoard(pos,out float col,out float row)){if(released)CancelGesture();return;}
+            Vector2 point=new Vector2(col,row);
+            if(began){
+                var vr=stage.viewRect;
+                if(!vr.Contains(new Vector2(pos.x/Mathf.Max(1,stage.cam.pixelWidth),pos.y/Mathf.Max(1,stage.cam.pixelHeight))) || col<0 || col>=COLS || row<0 || row>=ROWS)return;
+                ReleaseContact();pressing=true;swiped=false;pressBoard=point;maxTravel=0;Touched();
+                pressR=Mathf.FloorToInt(row);pressC=Mathf.FloorToInt(col);
                 stage.fx.TouchBegin(BoardPoint(point));
-                if (turning)
-                {
-                    DoLift(r, c); turning = lifted; touchAngle = 0; touchTurns = 0;
-                    arcPrevious = point - new Vector2(c, r);
+                justLifted=false;
+                if(lifted){
+                    turning=true;pressOnAxis=Vector2.Distance(point,new Vector2(axC,axR))<TouchGesture.CornerRadius;
+                    touchAngle=touchTurns*90;arcPrevious=point-new Vector2(axC,axR);
                 }
-                else
-                {
-                    contact = views[pressR, pressC]; contact.touching = true; contact.lift = .20f;
-                    selR = pressR; selC = pressC; sfx.Touch();
+                else if(TouchGesture.Corner(point,out int r,out int c)){
+                    ClearTapSelection();DoLift(r,c);turning=lifted;justLifted=true;pressOnAxis=true;
+                    touchAngle=0;touchTurns=0;arcPrevious=point-new Vector2(c,r);
                 }
+                else {
+                    turning=false;contact=views[pressR,pressC];contact.touching=true;contact.lift=.20f;
+                    selR=pressR;selC=pressC;sfx.Touch();
+                }
+                gestureTurnStart=touchTurns;gestureAngleStart=touchAngle;
                 return;
             }
-            if (!pressing) return;
-            stage.fx.TouchMove(BoardPoint(point));
-            var delta = point - pressBoard;
-            if (turning && lifted)
-            {
-                var radial = point - new Vector2(axC, axR);
-                if (radial.sqrMagnitude >= .0256f)
-                {
-                    touchAngle += TouchGesture.ArcDelta(arcPrevious, radial);
-                    arcPrevious = radial;
+            if(!pressing)return;
+            stage.fx.TouchMove(BoardPoint(point));var delta=point-pressBoard;
+            maxTravel=Mathf.Max(maxTravel,delta.magnitude);
+            if(turning && lifted){
+                var radial=point-new Vector2(axC,axR);
+                if(radial.sqrMagnitude>=.0256f){touchAngle+=TouchGesture.ArcDelta(arcPrevious,radial);arcPrevious=radial;}
+                if(touchTurns==gestureTurnStart && Mathf.Abs(touchAngle-gestureAngleStart)<15 && delta.magnitude>=TouchGesture.SlashThreshold){
+                    int dir=Mathf.Abs(delta.x)>=Mathf.Abs(delta.y)?(delta.x>0?1:-1):(delta.y>0?1:-1);
+                    touchAngle=gestureAngleStart+dir*90;arcPrevious=radial;
                 }
-                // ◇からまっすぐ払う短い操作でも1/4回転。弧の操作は指の角度に追従。
-                if (touchTurns == 0 && Mathf.Abs(touchAngle) < 15 && delta.magnitude >= TouchGesture.SlashThreshold)
-                {
-                    int dir = Mathf.Abs(delta.x) >= Mathf.Abs(delta.y) ? (delta.x > 0 ? 1 : -1) : (delta.y > 0 ? 1 : -1);
-                    touchAngle = dir * 90;
-                    arcPrevious = radial;
-                }
-                int wanted = TouchGesture.QuarterTurns(touchAngle);
-                while (touchTurns != wanted)
-                {
-                    int dir = wanted > touchTurns ? 1 : -1; Rotate(dir); touchTurns += dir; DebugGestureTurns++;
-                }
-                pivotAngle = touchAngle;
+                int wanted=TouchGesture.QuarterTurns(touchAngle);
+                while(touchTurns!=wanted){int dir=wanted>touchTurns?1:-1;Rotate(dir);touchTurns+=dir;DebugGestureTurns++;}
+                pivotAngle=touchAngle;
             }
-            else if (!swiped && contact)
-            {
-                var follow = Vector2.ClampMagnitude(delta, .24f);
-                contact.dragOffset = new Vector3(follow.x, 0, -follow.y);
-                if (TouchGesture.SwapDirection(delta, out int dr, out int dc))
-                {
-                    int tr = pressR + dr, tc = pressC + dc;
-                    if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS)
-                    {
-                        swiped = true; ReleaseContact(); selR = -1; DebugGestureSwaps++;
-                        stage.fx.TouchEnd(); pressing = false;
-                        StartCoroutine(TrySwap(pressR, pressC, tr, tc));
-                        return;
+            else if(!swiped && contact){
+                var follow=Vector2.ClampMagnitude(delta,.24f);contact.dragOffset=new Vector3(follow.x,0,-follow.y);
+                if(TouchGesture.SwapDirection(delta,out int dr,out int dc)){
+                    int tr=pressR+dr,tc=pressC+dc;
+                    if(tr>=0 && tr<ROWS && tc>=0 && tc<COLS){
+                        swiped=true;ReleaseContact();ClearTapSelection();DebugGestureSwaps++;
+                        stage.fx.TouchEnd();pressing=false;StartCoroutine(TrySwap(pressR,pressC,tr,tc));return;
                     }
                 }
             }
-            if (released || (!held && !began))
-            {
-                pressing = false; stage.fx.TouchEnd(); ReleaseContact(); selR = -1;
-                if (turning && lifted)
-                {
-                    turning = false; pivotAngle = touchTurns * 90;
-                    StartCoroutine(Commit());
+            if(released || (!held && !began)){
+                pressing=false;stage.fx.TouchEnd();ReleaseContact();
+                if(turning && lifted){
+                    turning=false;pivotAngle=touchTurns*90;
+                    // 原作どおり、最初のタップや回転後に離しても4玉を保持する。
+                    // 同じ交点をもう一度タップしたときだけ収めて消去判定。
+                    if(!justLifted && maxTravel<TouchGesture.TapSlop){
+                        if(pressOnAxis)StartCoroutine(Commit());
+                        else if(TouchGesture.Corner(point,out int nextR,out int nextC) && (nextR!=axR || nextC!=axC))StartCoroutine(SwitchLift(nextR,nextC));
+                    }
                 }
+                else if(!swiped && maxTravel<TouchGesture.TapSlop){
+                    if(tappedR>=0 && Mathf.Max(Mathf.Abs(tappedR-pressR),Mathf.Abs(tappedC-pressC))==1){
+                        int fromR=tappedR,fromC=tappedC;ClearTapSelection();DebugGestureSwaps++;
+                        StartCoroutine(TrySwap(fromR,fromC,pressR,pressC));
+                    }
+                    else if(tappedR==pressR && tappedC==pressC)ClearTapSelection();
+                    else {tappedR=selR=pressR;tappedC=selC=pressC;}
+                }
+                else {selR=tappedR;selC=tappedC;}
             }
         }
+        IEnumerator SwitchLift(int r,int c){yield return Commit();if(state==State.Playing && !busy && timeLeft>0){DoLift(r,c);touchTurns=0;touchAngle=0;}}
+        void ClearTapSelection(){tappedR=tappedC=selR=selC=-1;}
         static Vector3 BoardPoint(Vector2 p) => new Vector3(p.x - COLS / 2f, Art.PieceTop + .14f, ROWS / 2f - p.y);
         void ReleaseContact() { if (contact) contact.ReleaseTouch(); contact = null; }
         void CancelGesture()
         {
-            pressing = false; turning = false; ReleaseContact(); selR = -1;
+            pressing = false; turning = false; ReleaseContact(); ClearTapSelection();
             if (stage && stage.fx) stage.fx.TouchEnd();
             if (lifted && !busy)
             {

@@ -9,14 +9,14 @@ namespace D122
         // 干支: 漢字・よみ・漆の地色（飛鳥の顔料寄り、2と同じ系統）
         public static readonly string[] Kanji = { "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥" };
         public static readonly string[] Yomi = { "ね", "うし", "とら", "う", "たつ", "み", "うま", "ひつじ", "さる", "とり", "いぬ", "い" };
-        public static readonly string[] Hex = { "#6b7fa3", "#7a5233", "#d09a2e", "#d4808f", "#3f8b74", "#6f5f9e", "#b93c2c", "#cdbf9a", "#a86234", "#b23a5e", "#4e6fa3", "#5a6b3a" };
+        public static readonly string[] Hex = { "#527bbd", "#8a513a", "#df9a18", "#d8709d", "#258875", "#8063b5", "#c33c32", "#b5a063", "#c77735", "#b84a72", "#3f94ba", "#6c853d" };
         public static readonly Color Gold = new Color(0.96f, 0.80f, 0.42f);
         public static readonly Color GoldDeep = new Color(0.72f, 0.52f, 0.20f);
         public static readonly Color Ink = new Color(0.10f, 0.05f, 0.03f);
         public static readonly Color Urushi = new Color(0.16f, 0.035f, 0.025f);
         public static readonly Color Shu = new Color(0.62f, 0.12f, 0.07f);
 
-        public static Color EtoColor(int k) { if (k < 0) return new Color(0.85f, 0.70f, 0.30f); ColorUtility.TryParseHtmlString(Hex[k], out var c); return c; }
+        public static Color EtoColor(int k) { if (k < 0) return new Color(.14f,.13f,.23f); ColorUtility.TryParseHtmlString(Hex[k], out var c); return c; }
 
         static Material lit, unlit, add, alpha;
         static Font font;
@@ -112,6 +112,23 @@ namespace D122
             for (int s = 0; s < seg; s++) for (int j = 0; j < tube; j++)
                 { int a0 = s * T + j, a1 = a0 + 1, b0 = a0 + T, b1 = b0 + 1; t.Add(a0); t.Add(a1); t.Add(b0); t.Add(a1); t.Add(b1); t.Add(b0); }
             var m = new Mesh { name = "torus" }; m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds(); return m;
+        }
+
+        static Mesh frameInner,frameOuter;
+        public static Mesh StatusFrame=>frameInner?frameInner:(frameInner=Frame(.463f,.027f,.08f));
+        public static Mesh SelectionFrame=>frameOuter?frameOuter:(frameOuter=Frame(.495f,.032f,.09f));
+        static Mesh Frame(float half,float width,float radius){
+            var v=new List<Vector3>();var t=new List<int>();
+            for(int corner=0;corner<4;corner++){
+                float start=corner*90;float cx=corner==0||corner==3?1:-1,cz=corner<2?1:-1;
+                var center=new Vector3(cx*(half-radius),0,cz*(half-radius));
+                for(int j=0;j<=5;j++){
+                    float a=(start+j*18)*Mathf.Deg2Rad;var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                    v.Add(center+dir*radius);v.Add(center+dir*(radius-width));
+                }
+            }
+            for(int i=0;i<v.Count/2;i++){int a=i*2,b=((i+1)%(v.Count/2))*2;t.AddRange(new[]{a,b+1,b,a,a+1,b+1});}
+            var m=new Mesh{name="rounded state border"};m.SetVertices(v);m.SetTriangles(t,0);m.RecalculateNormals();m.RecalculateBounds();return m;
         }
 
         static Mesh pieceBody, pieceFace, pieceRim;
@@ -211,7 +228,7 @@ namespace D122
                     if (ix > 0 && ix < cols && iy > 0 && iy < rows)
                     {
                         float dd = (Mathf.Abs(gx - ix) + Mathf.Abs(gy - iy)) * ppc;
-                        if (dd < 7) c = Color.Lerp(c, Gold, Mathf.Clamp01((7 - dd) / 2f) * 0.85f);
+                        if (dd < 9) c = Color.Lerp(c, Gold, Mathf.Clamp01((9 - dd) / 2f) * 0.90f);
                     }
                     c.a = 1; px[y * W + x] = c;
                 }
