@@ -91,8 +91,7 @@ namespace D122
         }
         void RefreshTitle()
         {
-            for (int i = 0; i < 12; i++) { var t = ui.meButtons[i].GetComponentInChildren<UnityEngine.UI.Text>(); t.color = i == my ? Art.Gold : new Color(.85f, .78f, .68f); ui.meButtons[i].transform.localScale = Vector3.one * (i == my ? 1.08f : 1f); }
-            ui.meLabel.text = "あなたの干支：" + Art.Kanji[my] + "（" + Art.Yomi[my] + "）";
+            ui.SetSelectedZodiac(my);
             int best = PlayerPrefs.GetInt("tg.122.best", 0);
             ui.bestTitle.text = best > 0 ? "最高 " + best + "枚" : "";
         }

@@ -19,7 +19,21 @@ namespace D122
         public readonly List<Button> meButtons = new List<Button>();
         public Action onStart, onRetry, onTitle, onResume;
         public Action<int> onPickMe;
-        Sprite lacquer, goldBtn, pill, circle, seal;
+        Sprite lacquer, goldBtn, pill, circle, seal, selectedZodiac;
+        readonly List<GameObject> meChecks=new List<GameObject>();
+        readonly List<Text> meNames=new List<Text>();
+        public int SelectedZodiac {get;private set;}
+        public void SetSelectedZodiac(int kind){
+            SelectedZodiac=Mathf.Clamp(kind,0,11);
+            for(int i=0;i<meButtons.Count;i++){
+                bool chosen=i==SelectedZodiac;
+                meButtons[i].GetComponent<Image>().sprite=chosen?selectedZodiac:pill;
+                meButtons[i].transform.localScale=Vector3.one;
+                meChecks[i].SetActive(chosen);
+                meNames[i].color=chosen?Paper:new Color(.85f,.78f,.68f);
+            }
+            meLabel.text="選択中："+Art.Kanji[SelectedZodiac]+"（"+Art.Yomi[SelectedZodiac]+"）";
+        }
         float bannerLife;
         readonly List<(Text t, float life, Vector2 v)> floats = new List<(Text, float, Vector2)>();
         Canvas canvas;
@@ -54,6 +68,7 @@ namespace D122
             circle = Art.Rounded(64, 31, Color.white);
             seal = Art.Rounded(64, 8, new Color(0.75f, 0.12f, 0.08f), new Color(0.95f, 0.35f, 0.25f), 3);
 
+            selectedZodiac=Art.Rounded(64,16,new Color(.65f,.34f,.075f),new Color(1,.94f,.64f),5);
             safe = Rect("Safe", cg.transform, 0, 0, 1, 1);
             // 上の帳場
             header = Rect("帳場", safe, 0, 0.935f, 1, 1); Img(header, lacquer, Color.white);
@@ -100,13 +115,16 @@ namespace D122
             Label(Rect("参",sealRect,0,0,1,1),"３",100,Paper);
             Label(Rect("副題",t,.05f,.745f,.95f,.80f),"まわして、そろえて、炎の一閃",38,Paper);
             BuildRankingCard(Rect("共通ランキング",t,.08f,.475f,.92f,.735f));
-            meLabel = Label(Rect("あなた", t, 0.05f, 0.415f, 0.95f, 0.46f), "あなたの干支をえらぶ", 38, Art.Gold);
+            var chosenBanner=Rect("選択した干支",t,.17f,.415f,.83f,.46f);Img(chosenBanner,lacquer,Color.white).raycastTarget=false;
+            meLabel=Label(Rect("選択内容",chosenBanner,0,0,1,1),"干支をえらぶ",38,Paper);
             for (int i = 0; i < 12; i++)
             {
                 int c = i % 6, r = i / 6; int k = i;
                 var b = Btn(Rect("me" + i, t, 0.05f + c * 0.15f + 0.006f, 0.33f - r * 0.07f + 0.004f, 0.05f + (c + 1) * 0.15f - 0.006f, 0.40f - r * 0.07f - 0.004f), "", 64, pill);
-                var icon = Img(Rect("絵", b.transform, .10f, .22f, .9f, .98f), Art.Animal(i), Color.white); icon.type = Image.Type.Simple; icon.preserveAspect = true; icon.raycastTarget = false;
-                Label(Rect("干支名", b.transform, 0, 0, 1, .30f), Art.Kanji[i] + " " + Art.Yomi[i], 24, Paper);
+                var icon = Img(Rect("絵", b.transform, .10f, .24f, .9f, .80f), Art.Animal(i), Color.white); icon.type = Image.Type.Simple; icon.preserveAspect = true; icon.raycastTarget = false;
+                meNames.Add(Label(Rect("干支名", b.transform, 0, 0, 1, .30f), Art.Kanji[i] + " " + Art.Yomi[i], 24, Paper));
+                var badge=Rect("選択中",b.transform,.08f,.78f,.92f,.99f);Img(badge,seal,Color.white).raycastTarget=false;
+                Label(Rect("印字",badge,0,0,1,1),"選択中",22,Paper);meChecks.Add(badge.gameObject);badge.gameObject.SetActive(false);
                 b.onClick.AddListener(() => onPickMe?.Invoke(k)); meButtons.Add(b);
             }
             var go = Btn(Rect("はじめる", t, 0.18f, 0.12f, 0.82f, 0.20f), "はじめる", 72, goldBtn); go.onClick.AddListener(() => onStart?.Invoke());
