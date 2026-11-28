@@ -59,7 +59,7 @@ namespace D122
 
         // ---------- メッシュ ----------
         /// 回転体（profile: x=半径, y=高さ を上から順に）
-        public static Mesh Lathe(Vector2[] prof, int seg = 56)
+        public static Mesh Lathe(Vector2[] prof, int seg = 96)
         {
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             int P = prof.Length;
@@ -83,7 +83,7 @@ namespace D122
             var m = new Mesh { name = "lathe" }; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds();
             return m;
         }
-        public static Mesh Disc(float r, int seg = 56)
+        public static Mesh Disc(float r, int seg = 96)
         {
             var v = new List<Vector3> { Vector3.zero }; var uv = new List<Vector2> { new Vector2(.5f, .5f) }; var t = new List<int>();
             for (int s = 0; s <= seg; s++)
@@ -96,7 +96,7 @@ namespace D122
             var nn = new Vector3[v.Count]; for (int i = 0; i < nn.Length; i++) nn[i] = Vector3.up; m.normals = nn; m.RecalculateBounds();
             return m;
         }
-        public static Mesh Torus(float R, float r, int seg = 56, int tube = 10)
+        public static Mesh Torus(float R, float r, int seg = 96, int tube = 10)
         {
             var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
             for (int s = 0; s <= seg; s++)
@@ -137,10 +137,10 @@ namespace D122
             new Vector2(0,.34f),new Vector2(.2f,.32f),new Vector2(.35f,.27f),new Vector2(.43f,.23f),
             new Vector2(.474f,.18f),new Vector2(.475f,.12f),new Vector2(.45f,.055f),new Vector2(.39f,.008f),new Vector2(0,0) }));
         public static Mesh PieceFace => pieceFace ? pieceFace : (pieceFace = Dome());
-        public static Mesh PieceRim => pieceRim ? pieceRim : (pieceRim = Torus(.446f,.015f));
+        public static Mesh PieceRim => pieceRim ? pieceRim : (pieceRim = Torus(.446f,.020f));
         static Mesh Dome()
         {
-            const int rings=12, segments=56; const float radius=.44f, depth=.12f;
+            const int rings=12, segments=96; const float radius=.44f, depth=.12f;
             var vertices=new List<Vector3>(); var normals=new List<Vector3>(); var uvs=new List<Vector2>(); var tris=new List<int>();
             for(int j=0;j<=rings;j++) for(int i=0;i<=segments;i++) {
                 float r=(float)j/rings, a=i*Mathf.PI*2/segments, x=Mathf.Cos(a)*r, z=Mathf.Sin(a)*r;

@@ -66,7 +66,7 @@ namespace D122
         /// コードで駒を組む（エディタの「駒をプレハブに保存」もこれを使う）
         public static PieceView Build(Transform parent)
         {
-            if (!bodyMat) { bodyMat = Art.Lit(new Color(0.20f, 0.045f, 0.03f), 0.88f, 0f); rimMat = Art.Lit(Art.Gold, 0.82f, 1f); }
+            if (!bodyMat) { bodyMat = Art.Lit(new Color(0.20f, 0.045f, 0.03f), 0.88f, 0f); rimMat = Art.Lit(Art.Gold, .58f, .35f); }
             var g = new GameObject("piece"); g.transform.SetParent(parent, false);
             var pv = g.AddComponent<PieceView>();
             pv.visual = new GameObject("v").transform; pv.visual.SetParent(g.transform, false);

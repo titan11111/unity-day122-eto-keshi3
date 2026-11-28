@@ -13,7 +13,7 @@ namespace D122
         public Text timeT, countT, scoreT, bannerT, bannerSub, rescueT, soundT, bestTitle, meLabel, hintT;
         public Button bRescue, bSound, bPause;
         public GameObject title, result, pause;
-        public Text rHead, rCount, rDetail, rBest;
+        public Text rHead, rCount, rDetail, rBest, rAssessment;
         public readonly List<Image> gaugeDots = new List<Image>();
         public readonly List<Text> gaugeKanji = new List<Text>();
         public readonly List<Button> meButtons = new List<Button>();
@@ -24,7 +24,6 @@ namespace D122
         readonly List<(Text t, float life, Vector2 v)> floats = new List<(Text, float, Vector2)>();
         Canvas canvas;
         readonly List<Image> flames = new List<Image>();
-        readonly List<Image> legend = new List<Image>();
         Text collectionT;
         Image flash;
         float flashLife;
@@ -78,20 +77,12 @@ namespace D122
             }
             hintT = Label(Rect("ヒント", safe, 0.04f, 0.108f, 0.96f, 0.13f), "", 30, new Color(1, .9f, .7f, .85f));
 
-            // 下25%の操作帯
+            // 下部の3ボタンだけを残す
             panel = Rect("操作帯", safe, 0, 0, 1, 0.105f); Img(panel, lacquer, Color.white);
-            bRescue = Btn(Rect("猫けし", panel, 0.02f, 0.34f, 0.44f, 0.98f), "猫けし ×2", 46, pill); rescueT = bRescue.GetComponentInChildren<Text>();
-            bSound = Btn(Rect("音", panel, 0.46f, 0.34f, 0.71f, 0.98f), "音 なし", 42, pill); soundT = bSound.GetComponentInChildren<Text>();
-            bPause = Btn(Rect("休む", panel, 0.73f, 0.34f, 0.98f, 0.98f), "休む", 42, pill);
+            bRescue = Btn(Rect("猫けし", panel, 0.02f, 0.06f, 0.44f, 0.94f), "猫けし ×2", 46, pill); rescueT = bRescue.GetComponentInChildren<Text>();
+            bSound = Btn(Rect("音", panel, 0.46f, 0.06f, 0.71f, 0.94f), "音 なし", 42, pill); soundT = bSound.GetComponentInChildren<Text>();
+            bPause = Btn(Rect("休む", panel, 0.73f, 0.06f, 0.98f, 0.94f), "休む", 42, pill);
 
-            // 原作の十二支の並びを下段に残す。収集済みは金の台座。
-            for (int i = 0; i < 12; i++)
-            {
-                var d = Rect("干支一覧" + i, panel, .02f + i * .08f, .015f, .02f + (i+1) * .08f, .325f);
-                legend.Add(Img(d, circle, new Color(.24f, .12f, .07f)));
-                var a = Img(Rect("絵", d, .05f, .28f, .95f, .98f), Art.Animal(i), Color.white); a.type = Image.Type.Simple; a.preserveAspect = true; a.raycastTarget = false;
-                Label(Rect("字", d, 0, 0, 1, .32f), Art.Kanji[i], 26, Paper);
-            }
             floatLayer = Rect("浮き文字", safe, 0, 0, 1, 1);
             bannerT = Label(Rect("banner", safe, 0, 0.50f, 1, 0.62f), "", 78, Art.Gold); Outline(bannerT, 4);
             bannerSub = Label(Rect("bannerSub", safe, 0, 0.45f, 1, 0.51f), "", 34, Paper); Outline(bannerSub, 3);
@@ -125,9 +116,10 @@ namespace D122
         void BuildResult()
         {
             var r = Rect("結果", safe, 0.06f, 0.16f, 0.94f, 0.86f); result = r.gameObject; Img(r, lacquer, Color.white);
-            rHead = Label(Rect("段位", r, 0, 0.82f, 1, 0.98f), "", 130, Art.Gold); Outline(rHead, 4);
-            rCount = Label(Rect("枚", r, 0, 0.69f, 1, 0.83f), "", 96, Paper);
-            rDetail = Label(Rect("詳細", r, 0, 0.61f, 1, 0.69f), "", 44, Paper);
+            rHead = Label(Rect("段位", r, 0, 0.885f, 1, 0.985f), "", 94, Art.Gold); Outline(rHead, 4);
+            rAssessment=Label(Rect("評価の説明",r,.04f,.805f,.96f,.885f),"",28,Paper);
+            rCount = Label(Rect("枚", r, 0, 0.70f, 1, 0.805f), "", 96, Paper);
+            rDetail = Label(Rect("詳細", r, 0, 0.62f, 1, 0.70f), "", 34, Paper);
             rBest = Label(Rect("最高", r, 0, 0.54f, 1, 0.61f), "", 44, Art.Gold);
             BuildRankingCard(Rect("共通ランキング",r,.05f,.205f,.95f,.53f));
             var a = Btn(Rect("もう一度", r, 0.06f, 0.035f, 0.52f, 0.17f), "もう一度", 58, goldBtn); a.onClick.AddListener(() => onRetry?.Invoke());
@@ -137,7 +129,7 @@ namespace D122
         void BuildRankingCard(RectTransform parent)
         {
             Img(parent,lacquer,Color.white);
-            Label(Rect("見出し",parent,.04f,.79f,.76f,.98f),"みんなの最高得点",38,Art.Gold);
+            Label(Rect("見出し",parent,.04f,.79f,.76f,.98f),"みんなの最高枚数",38,Art.Gold);
             // カード全体を更新のタッチ対象にし、小さい更新文字を狙わせない。
             var refresh=parent.gameObject.AddComponent<UnityEngine.UI.Button>();refresh.targetGraphic=parent.GetComponent<UnityEngine.UI.Image>();
             var updateHint=Rect("更新",parent,.78f,.80f,.97f,.98f);var updateImage=Img(updateHint,pill,Color.white);updateImage.raycastTarget=false;
@@ -159,7 +151,7 @@ namespace D122
         {
             for(int card=0;card<rankValues.Count;card++)
             {
-                for(int i=0;i<3;i++) rankValues[card][i].text=i<ranking.Scores.Length?ranking.Scores[i].ToString("N0")+" 点":"—";
+                for(int i=0;i<3;i++) rankValues[card][i].text=i<ranking.Scores.Length?ranking.Scores[i].ToString("N0")+" 枚":"記録待ち";
                 rankStatus[card].text=ranking.Status;rankRefresh[card].interactable=!ranking.IsBusy;
             }
         }
@@ -213,7 +205,6 @@ namespace D122
                 flames[i].transform.localScale = on ? new Vector3(1, flicker, 1) : Vector3.one * .8f;
                 gaugeDots[i].color = on ? new Color(.65f, .22f, .035f) : new Color(.20f, .08f, .04f);
                 gaugeKanji[i].color = on ? Color.white : new Color(.63f, .51f, .35f);
-                legend[i].color = on ? Art.GoldDeep : new Color(.24f, .12f, .07f);
             }
         }
         public void RushFlash() { flashLife = .22f; }
@@ -250,9 +241,9 @@ namespace D122
                 safe.anchorMin = new Vector2(sa.xMin / pixels.x, sa.yMin / pixels.y);
                 safe.anchorMax = new Vector2(sa.xMax / pixels.x, sa.yMax / pixels.y);
             }
-            // 縦持ち8×12を優先。数字帯36pt・灯火32pt・下帯76ptだけを確保。
+            // 縦持ち8×12を優先。数字帯48〜64pt・灯火32pt・下帯54pt。
             float unit=pixels.x/390f, height=Mathf.Max(1,sa.height);
-            float footer=Mathf.Clamp(76f*unit/height,.075f,.25f);
+            float footer=Mathf.Clamp(54f*unit/height,.055f,.25f);
             panel.anchorMax=new Vector2(1,footer);
             float headerPt=Mathf.Lerp(48,64,Mathf.InverseLerp(690,840,height/unit));
             header.anchorMin=new Vector2(0,1-headerPt*unit/height);

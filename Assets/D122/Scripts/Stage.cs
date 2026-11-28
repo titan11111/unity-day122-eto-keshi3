@@ -25,7 +25,7 @@ namespace D122
         {
             // --- カメラ ---
             var cg = new GameObject("Main Camera"); cg.tag = "MainCamera"; cam = cg.AddComponent<Camera>();
-            cam.orthographic = true; cam.fieldOfView = 30; cam.nearClipPlane = 0.3f; cam.farClipPlane = 120; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.02f, 0.015f, 0.03f);
+            cam.allowMSAA=true; cam.orthographic = true; cam.fieldOfView = 30; cam.nearClipPlane = 0.3f; cam.farClipPlane = 120; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.02f, 0.015f, 0.03f);
             cg.AddComponent<AudioListener>();
             var cd = cam.GetUniversalAdditionalCameraData(); cd.renderPostProcessing = true; cd.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
 

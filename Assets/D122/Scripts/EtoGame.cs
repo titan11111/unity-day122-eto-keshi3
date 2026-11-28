@@ -9,7 +9,6 @@ namespace D122
     {
         const int ROWS = EtoBoard.ROWS, COLS = EtoBoard.COLS, CAT = EtoBoard.CAT, EMPTY = EtoBoard.EMPTY;
         const float TIME = 180f, HINT_SEC = 30f;
-        static readonly int[] RANK = { 600, 450, 300, 150 };
         static readonly string[] KANSUJI = { "", "", "二", "三", "四", "五", "六", "七", "八", "九", "十" };
 
         enum State { Title, Playing, Paused, Result }
@@ -87,7 +86,7 @@ namespace D122
             Time.timeScale = 1; StopAllCoroutines(); busy = false; CancelGesture(); DropLift(); sfx.StopFire(); sfx.StopBgm();
             bool holes = false; for (int r = 0; r < ROWS; r++) for (int c = 0; c < COLS; c++) if (board.k[r, c] == EMPTY || !views[r, c]) holes = true;
             if (holes) { board.Make(); SpawnAll(false); }
-            state = State.Title; ui.title.SetActive(true); ui.result.SetActive(false); ui.pause.SetActive(false);
+            state = State.Title; ranking.AutoRefresh=true; ui.title.SetActive(true); ui.result.SetActive(false); ui.pause.SetActive(false);
             RefreshTitle(); RefreshHud(); if(ranking) ranking.Refresh();
         }
         void RefreshTitle()
@@ -100,7 +99,7 @@ namespace D122
         void StartGame()
         {
             Time.timeScale = 1; StopAllCoroutines(); busy = false; CancelGesture(); DropLift();
-            sfx.StopFire(); sfx.StartBgm();
+            sfx.StopFire(); sfx.StartBgm(); ranking.AutoRefresh=false;
             state = State.Playing; ui.title.SetActive(false); ui.result.SetActive(false); ui.pause.SetActive(false);
             score = cleared = cats = 0; collection.Reset(); rescues = 2; timeLeft = TIME; idle = 0; lastTick = -1; busy = false; stuck = false; ended = false; selR = -1; hint = null;
             board = new EtoBoard(); board.Make(); SpawnAll(true);
@@ -115,11 +114,11 @@ namespace D122
             if (ended) return; ended = true; CancelGesture(); DropLift();
             state = State.Result; timeLeft = 0; sfx.StopBgm();
             int best = Mathf.Max(PlayerPrefs.GetInt("tg.122.best", 0), cleared); PlayerPrefs.SetInt("tg.122.best", best); PlayerPrefs.Save();
-            ui.rHead.text = cleared >= RANK[0] ? "神域" : cleared >= RANK[1] ? "達人" : cleared >= RANK[2] ? "一人前" : cleared >= RANK[3] ? "端数" : "猫勝ち";
+            ui.rHead.text = ResultRating.Name(cleared); ui.rAssessment.text=ResultRating.Detail(cleared);
             ui.rCount.text = cleared + "枚";
-            ui.rDetail.text = "点数 " + score + "　猫 " + cats;
+            ui.rDetail.text = "得点 " + score.ToString("N0") + "点（連鎖込み）\n猫 " + cats + "枚";
             ui.rBest.text = "最高 " + best + "枚";
-            ui.result.SetActive(true); sfx.Kira(); RefreshHud(); ranking.Submit(score);
+            ui.result.SetActive(true); sfx.Kira(); RefreshHud(); ranking.AutoRefresh=true; ranking.Submit(cleared);
         }
 
         // ---------- 駒の生成 ----------
