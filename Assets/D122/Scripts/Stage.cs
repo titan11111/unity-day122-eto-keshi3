@@ -13,6 +13,7 @@ namespace D122
         readonly List<Light> lanternLights = new List<Light>();
         readonly List<float> lanternBase = new List<float>();
         Vector3 camBase; Quaternion camRot;
+        Transform seasonalBackdrop;
         float lastAspect, lastRectKey;
         public Fx fx;
 
@@ -55,17 +56,12 @@ namespace D122
             foreach (var sx in new[] { -1, 1 }) foreach (var sz in new[] { -1, 1 })
                     Box("脚", new Vector3(sx * (W / 2f - 0.2f), -0.75f, sz * (H / 2f - 0.3f)), new Vector3(0.7f, 0.7f, 0.7f), leg);
 
-            // --- 畳 ---
-            var tatami = Art.TatamiTex();
-            var tm = Art.Lit(Color.white, 0.18f, 0, tatami); tm.SetTextureScale("_BaseMap", new Vector2(1, 2));
-            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
-                {
-                    bool rot = ((i + j) & 1) == 0;
-                    var g = new GameObject("畳"); g.transform.position = new Vector3(i * (rot ? 9.1f : 9.1f), -1.1f, j * 9.1f);
-                    g.transform.rotation = Quaternion.Euler(0, rot ? 90 : 0, 0);
-                    g.AddComponent<MeshFilter>().sharedMesh = Plane(9.0f, 9.0f);
-                    var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterial = tm;
-                }
+            // 朱漆と四季の絵巻。盤の後ろだけに置き、入力の対象にはしない。
+            var backdrop=new GameObject("朱の四季・背景");seasonalBackdrop=backdrop.transform;
+            backdrop.AddComponent<MeshFilter>().sharedMesh=Plane(2,2);
+            var backdropRenderer=backdrop.AddComponent<MeshRenderer>();
+            backdropRenderer.sharedMaterial=Art.Unlit(Color.white,Resources.Load<Texture2D>("Backgrounds/vermilion-seasons"));
+            backdropRenderer.shadowCastingMode=ShadowCastingMode.Off;backdropRenderer.receiveShadows=false;
 
             // --- 石灯籠 ---
             var stone = Art.Lit(new Color(0.42f, 0.40f, 0.38f), 0.25f);
@@ -149,6 +145,14 @@ namespace D122
             var focus = new Vector3(0,0,-centerOffset * 2 * cam.orthographicSize / Mathf.Cos(tilt * Mathf.Deg2Rad));
             cam.transform.position = focus + dir * 28;
             camBase = cam.transform.position;
+            if(seasonalBackdrop){
+                seasonalBackdrop.position=camBase+cam.transform.forward*40;
+                seasonalBackdrop.rotation=camRot*Quaternion.Euler(-90,0,0);
+                // 伸縮を避け、画面全体を余白なしで覆う（横端だけをトリミング）。
+                const float textureAspect=2f/3f;
+                float halfHeight=Mathf.Max(cam.orthographicSize,cam.orthographicSize*aspect/textureAspect);
+                seasonalBackdrop.localScale=new Vector3(halfHeight*textureAspect,1,halfHeight);
+            }
         }
 
         void LateUpdate()

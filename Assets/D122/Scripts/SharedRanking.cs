@@ -99,7 +99,7 @@ namespace D122
                     .Where(e=>!double.IsNaN(e.Score)&&!double.IsInfinity(e.Score)&&e.Score>=0&&e.Score<=int.MaxValue)
                     .Select(e=>(int)Math.Round(e.Score)).ToArray();
                 PlayerPrefs.SetString(CacheKey,JsonUtility.ToJson(new Cache{scores=Scores}));PlayerPrefs.Save();
-                Status=Scores.Length==0?"まだ記録がありません":"全期間・ひとり最高1件・名前なし";
+                Status=Scores.Length==0?"接続済み・記録はゲーム終了後に登録":"接続済み・ひとり最高1件・名前なし";
                 success=true;
             }
             catch(Exception e)

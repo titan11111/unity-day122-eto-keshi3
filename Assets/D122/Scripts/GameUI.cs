@@ -49,9 +49,9 @@ namespace D122
             var cg = new GameObject("UI"); canvas = cg.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 10;
             var sc = cg.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1080, 1920); sc.matchWidthOrHeight = 0.35f;
             cg.AddComponent<GraphicRaycaster>();
-            lacquer = Art.Rounded(64, 18, new Color(0.11f, 0.03f, 0.02f, 0.96f), Art.GoldDeep, 3);
+            lacquer = Art.Rounded(64, 18, new Color(0.20f, 0.035f, 0.025f, 0.97f), Art.GoldDeep, 3);
             goldBtn = Art.Rounded(64, 20, new Color(0.30f, 0.07f, 0.04f), Art.Gold, 4);
-            pill = Art.Rounded(64, 30, new Color(0.18f, 0.05f, 0.03f), Art.GoldDeep, 3);
+            pill = Art.Rounded(64, 30, new Color(0.28f, 0.045f, 0.028f), Art.GoldDeep, 3);
             circle = Art.Rounded(64, 31, Color.white);
             seal = Art.Rounded(64, 8, new Color(0.75f, 0.12f, 0.08f), new Color(0.95f, 0.35f, 0.25f), 3);
 

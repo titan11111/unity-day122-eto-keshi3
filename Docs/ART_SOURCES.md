@@ -8,3 +8,6 @@
 - Reference/illustration-bake.html: 元の描画コードとPNG生成コード。Chromeで開くとJSONにPNGのdata URLを出力する。
 
 PNGは四角いテクスチャ容器。実際の駒は丸いDisc/Lathe/Torusメッシュで表示し、四角いカードにはしない。顔だけUnlitで判別性を確保し、胴・縁・影で立体感を出す。
+
+## 朱の四季背景（2026-11-28）
+Resources/Backgrounds/vermilion-seasons.png は本作向け新規生成の背景画。朱漆・金霞に梅/松/紅葉/雪山を控えめに描き、中央を静かな地にする。外部作品の画像を転載していない。プレイ中は盤面より後方の固定1枚に描画し、Colliderなし。
