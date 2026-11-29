@@ -1,0 +1,31 @@
+name: Package itch.io Web build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: web
+      - name: Validate and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd web
+          test -f index.html
+          for ext in loader.js data framework.js wasm; do
+            test -f "Build/Web-zodiac-selection-next.$ext"
+          done
+          zip -q -r ../eto-keshi3-itch.zip . -x '.git' '.git/*' '.github/*'
+          cd ..
+          unzip -tq eto-keshi3-itch.zip
+          unzip -Z1 eto-keshi3-itch.zip | grep -Fx index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eto-keshi3-itch
+          path: eto-keshi3-itch.zip
+          if-no-files-found: error
